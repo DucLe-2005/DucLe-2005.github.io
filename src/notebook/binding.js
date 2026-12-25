@@ -2,7 +2,7 @@ import * as T from 'three'
 import {turnLeaf} from './turn-leaf.mjs'
 
 // All dimensions are measured in page widths. The binding is the local origin.
-export function binding(canvas,art,{board,print,spine,count=2}){
+export function binding(canvas,art,{board,print,spine,count=2,leather={}}){
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-1,1,1,-1,1,8000)
@@ -26,9 +26,9 @@ export function binding(canvas,art,{board,print,spine,count=2}){
   const halves=[-1,1].map(s=>{
     const hinge=new T.Group()
     book.add(hinge)
-    strip(hinge,.525*s,0,-.07,1.055,1.36,.028,0x183b30)
-    strip(hinge,.521*s,0,-.054,1.04,1.333,.01,0xb29252)
-    strip(hinge,.52*s,0,-.047,1.037,1.33,.009,0x315443)
+    strip(hinge,.525*s,0,-.07,1.055,1.36,.028,leather.board??0x183b30)
+    strip(hinge,.521*s,0,-.054,1.04,1.333,.01,leather.trim??0xb29252)
+    strip(hinge,.52*s,0,-.047,1.037,1.33,.009,leather.lining??0x315443)
     const block=new T.Group()
     hinge.add(block)
     for(let i=0;i<9;i++){
@@ -48,7 +48,7 @@ export function binding(canvas,art,{board,print,spine,count=2}){
     const face=mesh(hinge,g,{map:cover},s*.5,0,.004)
     return {hinge,face,block}
   })
-  const joint=strip(book,0,0,-.09,.084,1.36,.045,0x19362a)
+  const joint=strip(book,0,0,-.09,.084,1.36,.045,leather.joint??0x19362a)
   const ribbon=strip(book,.82,-.691,-.046,.065,.115,.004,0x832c22)
   const thread=strip(book,.837,-.691,-.042,.003,.113,.003,0xd8a160)
   const spineMap=spine?.()

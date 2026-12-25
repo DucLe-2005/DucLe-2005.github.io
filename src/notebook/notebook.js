@@ -1,3 +1,4 @@
+import {viewBar} from '../view-bar.js'
 import {binding} from './binding.js'
 import {board,print,illustrations} from './print.js'
 import {spreads} from '../content/spreads.js'
@@ -12,9 +13,9 @@ export function openNotebook({dialog,entry,reduced,icon,close,slug,chapterList,o
   dialog.className='notebook'
   dialog.innerHTML=`
     <h1 id="title" class="visually-hidden">${entry[2]}</h1>
-    <div class="book-bar"><button data-close>${icon('ArrowLeft')} Room</button>
+    ${viewBar(icon,`
       <a class="contents-link" href="${chapterList?'#projects':'#projects/chapters'}">${chapterList?'Book':'Chapters'}</a>
-      <button data-read>${icon('Library')} Text view</button></div>
+      <button data-read>Text view</button>`,{animatedExit:true})}
     ${chapterList?`<section class="chapter-list"><small>${entry[2]}</small><h2>${entry[1]}</h2>
       ${spreads.map((post,i)=>`<a href="#projects/${post.id}"><span>0${i+1}</span>${post.title}</a>`).join('')}
     </section>`:''}
@@ -27,7 +28,7 @@ export function openNotebook({dialog,entry,reduced,icon,close,slug,chapterList,o
       <button data-next aria-label="Next page">${icon('ArrowRight')}</button>
     </div>
     <dialog class="screens" aria-label="Project screenshots">
-      <div><button data-back>${icon('ArrowLeft')} Book</button>
+      <div class="view-actions"><button data-back>${icon('ArrowLeft')} Book</button>
         <button data-left aria-label="Previous screenshot">${icon('ArrowLeft')}</button>
         <strong aria-live="polite"></strong>
         <button data-right aria-label="Next screenshot">${icon('ArrowRight')}</button>
@@ -131,7 +132,7 @@ export function openNotebook({dialog,entry,reduced,icon,close,slug,chapterList,o
   function toggle(){
     text.hidden=!text.hidden
     dialog.classList.toggle('reading',!text.hidden)
-    read.innerHTML=text.hidden?icon('Library')+' Text view':icon('NotebookPen')+' Notebook'
+    read.textContent=text.hidden?'Text view':'Notebook'
     if(!text.hidden){text.tabIndex=0;text.focus()}
   }
   read.onclick=toggle

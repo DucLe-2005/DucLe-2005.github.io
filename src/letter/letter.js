@@ -1,3 +1,4 @@
+import {viewBar} from '../view-bar.js'
 import '@fontsource/caveat/latin-500.css'
 import './letter.css'
 import {castWax} from './wax'
@@ -7,8 +8,7 @@ export function openLetter({dialog,entry,icon,reduced,read}){
   dialog.className='correspondence'
   dialog.innerHTML=`
     <div class="letter-desk" aria-hidden="true"></div>
-    <button class="close" autofocus>${icon('ArrowLeft')} Room</button>
-    <button class="bypass">Read letter ${icon('ArrowRight')}</button>
+    ${viewBar(icon,`<button class="bypass">Read letter ${icon('ArrowRight')}</button>`,{autofocus:true})}
     <div class="mail-stage">
       <div class="envelope">
         <div class="flap">
@@ -69,7 +69,6 @@ export function openLetter({dialog,entry,icon,reduced,read}){
     const mark=wax?.imprint()||'/seal.svg'
     wax?.dispose();wax=null
     for(const part of dialog.querySelectorAll('.wax-base,.wax-top'))part.style.backgroundImage='url("'+mark+'")'
-    const keyboard=seal.matches(':focus-visible')||action.matches(':focus-visible')
     seal.hidden=true
     action.disabled=true
     dialog.classList.add('broken')
@@ -80,7 +79,7 @@ export function openLetter({dialog,entry,icon,reduced,read}){
       action.setAttribute('aria-label','Unfold the letter')
       action.querySelector('span').textContent='Unfold the letter'
       status.textContent='The letter is ready to unfold.'
-      if(keyboard)insert.focus({preventScroll:true})
+      reveal()
     }
     if(animate())timeout=setTimeout(ready,1290)
     else ready()
@@ -92,10 +91,13 @@ export function openLetter({dialog,entry,icon,reduced,read}){
   dialog.removeAttribute('aria-labelledby')
   dialog.setAttribute('aria-label','About me · A letter from Duc Le')
   dialog.showModal()
-  if(read)reveal(true)
+  if(read||reduced.matches)reveal(true)
   else{
     try{wax=castWax(seal,reduced)}
     catch(error){console.warn('Using the backup seal',error);seal.classList.add('fallback')}
+    action.hidden=true
+    seal.disabled=true
+    timeout=setTimeout(crack,850)
   }
   return ()=>{
     clearTimeout(timeout)

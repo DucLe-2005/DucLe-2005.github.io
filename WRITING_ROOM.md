@@ -78,9 +78,17 @@ The current site predates this map. Use the following as a migration checklist a
 - [ ] Broaden Piano to Hobbies while preserving practice notes. Keep Library on the bookshelf.
 - [ ] Check all seven destinations in the Index, the painted room, and the experimental 3D studio. Verify old bookmarks still open the intended content.
 
+### Direct object navigation
+
+Selecting a content-bearing object or marker approaches it and opens the reader automatically, using the same URL as its Index entry. Legacy `#visit/<section>` links still resolve directly to their readers. The window remains a scenery stop, and the piano retains its separate playable sheet-music interaction.
+
+### Journal
+
+Open `#journal` to read the latest entry or `#journal/YYYY-MM-DD` to open another specific entry. The notebook uses facing pages on wider screens and stacks them on narrow screens. **Text view** switches the handwriting to conventional typography without changing the passage. Add entries in the journal section of [sections.js](src/content/sections.js). Put the newest entry first. Each entry pairs a date in YYYY-MM-DD format with the HTML paragraphs for that day.
+
 ### Sealed letter
 
-Open `#about` to approach the desk. Press the wax to split it and lift the flap, then select the exposed paper to unfold it. **Read letter** skips both steps. The open page uses `#about/duc` so visitors can bookmark it or return from a link without breaking the seal again.
+Open `#about` to approach the desk. The wax splits, the flap lifts, and the letter unfolds automatically. **Read letter** skips the opening animation. The open page uses `#about/duc` so visitors can bookmark it or return from a link without breaking the seal again.
 
 Edit the three folds in the About entry in [sections.js](src/content/sections.js). The [letter interaction](src/letter/letter.js) uses [sculpted wax](src/letter/wax.js) and a [separate desk painting](public/letter-desk.png). The room painting stays intact.
 
@@ -92,14 +100,14 @@ Open `#blog` for the newest sheet. Add each article once to [articles.js](src/co
 
 ### Anime
 
-Visit `#library` and select the center spine. **Shelf** returns it to the slot. **Room** returns to the study. Arrow keys, swipes and page edges turn pages. Phones show one page at a time. The last completed spread is saved in the browser. **Text view** is also available without WebGL. Existing database notes live at `#library/trees`.
+Visit `#library` to approach the shelf and automatically pull out and open the Anime volume. **Room** returns directly to the study. Arrow keys, swipes and page edges turn pages. Phones show one page at a time. The last completed spread is saved in the browser. **Text view** is also available without WebGL. Existing database notes live at `#library/trees`.
 
 Add a spread in [commonplace.js](src/content/commonplace.js). Keep each ID unique and stable, group related entries together and use `#library/<id>` to open a specific spread. Put web-ready pictures in `public/` and use the path starting with `/`. Credit each anime still and link to its source. Keep notes short enough to fit a printed page and verify in the reader.
 
-[Library controls](src/library/library.js) use the same [3D binding](src/notebook/binding.js) as Projects. The [cover and page designs](src/library/print.js) are specific to the Anime volume. The painted slot is centered at 50.3% of the [shelf painting](public/shelf.png).
+[Library controls](src/library/library.js) use the same [3D binding](src/notebook/binding.js) as Projects. The [aged leather cover and spine](src/library/cover.js) use muted oxblood, botanical gilding and worn raised bands to match the shelf painting. The [page designs](src/library/print.js) are specific to the Anime volume. The painted slot is centered at 50.3% of the [shelf painting](public/shelf.png).
 
 ### Source guide
 
 Run `npm run dev` for local development and `npm run build` for production.
 
-Start with [sections.js](src/content/sections.js) for entries and positions, [main.js](src/main.js) for navigation and reading views, [artwork.js](src/room/artwork.js) for painted hit areas, and [studio.js](src/room/studio.js) for 3D targets and motion. The [book reader](src/notebook/notebook.js) opens from the stacked books. The journal uses the existing text reader until its handwritten layout is designed.
+Start with [sections.js](src/content/sections.js) for entries and positions, [main.js](src/main.js) for navigation and reading views, [artwork.js](src/room/artwork.js) for painted hit areas, and [studio.js](src/room/studio.js) for 3D targets and motion. The [book reader](src/notebook/notebook.js) opens from the stacked books. The journal opens directly into a handwritten, selectable notebook with an entry index and an optional text view.

@@ -4,29 +4,25 @@ dialog.notebook::backdrop{background:linear-gradient(#150c0591,#22150c33 35%,#26
 .notebook button{color:inherit;text-shadow:0 1px 4px #1d0d05;padding:0 12px;border-radius:25px}
 .notebook button:hover{color:var(--gold);text-decoration:none;background:#512c1877}
 .notebook button:disabled{opacity:.34;cursor:default;background:none}
-.book-bar,.book-controls{display:flex;align-items:center;z-index:1}
-.book-bar{justify-content:space-between}
-.book-bar button,.book-controls{background:#27180fd9;border:1px solid #ffda914f;box-shadow:0 4px 10px #220f0622}
-.book-bar button{padding:0 18px}
+.book-controls{grid-row:3;display:flex;align-items:center;z-index:1}
+.book-controls{background:#27180fd9;border:1px solid #ffda914f;box-shadow:0 4px 10px #220f0622}
 .book-controls{justify-self:center;align-self:center;gap:9px;border-radius:28px;padding:1px 4px;font:500 15px Karla}
 .book-controls span{min-width:120px;text-align:center}
+.notebook>.binding{grid-row:2}
 .binding{position:relative;min-height:0;filter:drop-shadow(1px 6px 3px #1c0f0bc9) drop-shadow(6px 15px 18px #16080380)}
 .binding canvas{opacity:1;cursor:pointer;touch-action:pan-y}
-.notebook .transcript{grid-row:2/4;background:#fff4db;color:#32241a;max-width:68ch;margin:12px auto;padding:2em 7%;overflow:auto}
+.notebook .transcript{grid-row:2/4;background:var(--page-stock);color:#32241a;max-width:68ch;margin:12px auto;padding:2em 7%;overflow:auto}
 .notebook.reading .binding,.notebook.reading .book-controls{visibility:hidden;position:absolute;inset:0;pointer-events:none}
-@media(max-width:700px){dialog.notebook{padding:10px 0 14px}.book-bar{padding:0 12px}.book-bar button{font-size:14px;padding:0 13px}.notebook .transcript{margin:10px}}
+@media(max-width:700px){dialog.notebook{padding:10px 0 14px}.notebook .transcript{margin:10px}}
 @media(min-width:960px) and (min-aspect-ratio: 3/2){
   .notebook .binding{margin:-38px 0 -12px}
 }
 .notebook .transcript a{display:inline;text-decoration:underline}
-.notebook .contents-link{color:#ffefbf;background:#27180fdd;border:var(--edge);padding:0 18px;border-radius:25px}
-.notebook .contents-link:hover{color:white}
 .notebook.chapters :is(.binding,.book-controls){display:none}
-.notebook .chapter-list{grid-row:2/4;align-self:center;justify-self:center;width:min(650px,94vw);max-height:100%;overflow:auto;background:linear-gradient(105deg,#f2dfbd,#fff6dd 10%,#fff3d6);border:9px solid #23443c;box-shadow:0 12px 45px #17090088;padding:clamp(25px,5vw,65px);color:#322417}
+.notebook .chapter-list{grid-row:2/4;align-self:center;justify-self:center;width:min(650px,94vw);max-height:100%;overflow:auto;background:linear-gradient(105deg,#81462126,transparent 10%),var(--page-stock);border:9px solid #23443c;box-shadow:0 12px 45px #17090088;padding:clamp(25px,5vw,65px);color:#322417}
 .chapter-list h2{font-size:clamp(32px,5vw,52px);margin:20px 0 35px}
 .chapter-list a{display:flex;justify-content:flex-start;border-top:1px dashed #b9a582;padding:20px 0;font:20px/1.4 Georgia}
 .chapter-list a span{font:500 28px Caveat;margin-right:12px}
-@media(max-width:460px){.notebook .book-bar :is(a,button){font-size:13px;padding:0 10px;gap:5px}}
 .book-controls a[hidden]{display:none}
 .book-controls a{padding:0 10px;color:var(--gold);border-right:var(--edge)}
 .notebook .transcript a:hover,.chapter-list a:hover{color:#873d28}
@@ -41,3 +37,18 @@ dialog.screens{width:min(96vw,1450px);max-height:96dvh;background:#251b14;color:
 .screens [data-back]{margin-right:auto}
 .screens strong{min-width:110px;text-align:center}
 .screens a,.screens img{display:block;width:100%;max-height:calc(96dvh - 56px);object-fit:contain;cursor:zoom-in}
+
+/* Keep the controls visually separate from the ink on the page. */
+dialog.notebook .book-controls{
+  font:600 18px/1.15 'Cormorant Garamond',serif;
+  color:#fff1d3;letter-spacing:.025em;text-shadow:0 1px 5px #190d07,0 0 12px #190d07;
+  background:none;border:0;box-shadow:none;
+}
+.notebook .book-controls :is(button,a){
+  background:none;border:0;box-shadow:none;color:inherit;border-radius:2px;
+}
+.notebook .book-controls :is(button,a):hover{color:#ffda8e;text-decoration:none}
+.notebook .book-controls :focus-visible{outline:1px solid #f8db9c;outline-offset:-3px}
+.notebook .book-controls svg{width:16px;color:#efcd8d}
+.notebook .book-controls span{min-width:0}
+@media(max-width:480px){dialog.notebook .book-controls{font-size:15px}}

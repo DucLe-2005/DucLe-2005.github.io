@@ -12,8 +12,7 @@ dialog.library-room{
 .library-room .binding{position:absolute;inset:0;margin:0;filter:drop-shadow(3px 7px 6px #1c0a0599)}
 .library-room:not(.in-hand) canvas{cursor:default}
 .library-room button.slot{position:absolute;top:16.5%;height:63.5%;left:50%;width:calc(.062 * var(--width));transform:translateX(-45%);border-radius:7px;background:none}
-.library-room .book-bar{position:absolute;inset:3dvh 3vw auto;gap:4px;padding:0}
-.library-room .contents-link{margin-left:auto}
+.library-room .view-bar>:last-child{margin-left:0}
 .library-room .take,.library-room .book-controls{
   position:absolute;top:auto;bottom:3dvh;left:50%;transform:translateX(-50%);white-space:nowrap;
   border-radius:30px;background:#25160ff2;border:var(--edge);color:#ffedc6;padding:4px 9px
@@ -23,19 +22,15 @@ dialog.library-room{
 .library-room .transcript h2{margin-top:1.4em;font:600 36px 'Cormorant Garamond'}
 .library-room .transcript h2:first-child{margin-top:0}
 @media(max-width:630px) and (min-height:461px){
-  .library-room .book-bar :is(a,button){font-size:13px;padding:0 10px}
   .library-room .binding{margin:0}
 }
 @media(max-height:460px){
   .library-room .book-controls{bottom:3px}
-  .library-room .book-bar{top:3px}
 }
 @media(prefers-reduced-motion:reduce){dialog.library-room{animation:none}}
 
 .library-room.reading :is(.take,.slot,.contents-link){display:none}
 @media(max-width:630px) and (max-height:460px){
-  .library-room .book-bar button{font-size:13px;padding:0 6px}
-  .library-room .book-bar svg{display:none}
   .library-room .transcript{top:54px}
 }
 .library-room.reading .still{display:none}
@@ -54,3 +49,10 @@ dialog.library-room{
 .still figcaption{position:absolute;top:72%;left:9%;width:82%;font:500 max(12px,3.45cqw) Karla}
 .still figcaption a{text-decoration:underline;text-underline-offset:4px}
 .still small{display:block;font:normal max(10px,2.55cqw)/1.5 sans-serif}
+/* Folded photo corners in place of adhesive tape. */
+.still .snapshot:before,.still .snapshot:after{
+  content:'';position:absolute;inset:-1% auto auto -1%;width:12%;height:auto;aspect-ratio:1;
+  background:linear-gradient(135deg,#34271e,#684432 53%,#be9558 54%,#583c29 59%);
+  clip-path:polygon(0 0,100% 0,0 100%);
+}
+.still .snapshot:after{inset:auto -1% -1% auto;transform:rotate(180deg)}

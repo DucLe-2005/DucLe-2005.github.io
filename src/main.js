@@ -290,6 +290,13 @@ function route(){
     })
     return
   }
+  if(id==='journal'){
+    document.title=label+' · Duc Le'
+    loadReader(import('./journal/journal.js'),moving&&!reduced.matches?1050:0,({openJournal})=>{
+      releaseBook=openJournal({dialog,entries,slug,icon})
+    })
+    return
+  }
   document.title=(entry?.[1]||label)+' · Duc Le'
   if(id==='projects' && entry?.[0]==='writing-room'){
     loadReader(import('./notebook/notebook.js'),moving&&!reduced.matches?1050:0,({openNotebook})=>{

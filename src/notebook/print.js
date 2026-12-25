@@ -1,3 +1,4 @@
+import {stationery,handwriting} from './stationery.js'
 import '@fontsource/caveat/latin-500.css'
 import * as T from 'three'
 import {spreads} from '../content/spreads.js'
@@ -49,24 +50,10 @@ export function board(){
 export function print(index,art){
   const spread=spreads[Math.floor(index/2)]
   const right=index%2
-  const {c,label,rule,finish}=sheet()
-  const wash=c.createLinearGradient(0,0,800,1000)
-  wash.addColorStop(0,'#fff6dd');wash.addColorStop(.54,'#fbefd2');wash.addColorStop(1,'#f1dfb8')
-  c.fillStyle=wash;c.fillRect(0,0,800,1000)
-  // Fine fibres and the faint grid of a drafting notebook.
-  for(let i=0;i<46000;i++){
-    c.fillStyle=i%2?'#86551c0e':'#ffffff44'
-    c.fillRect(Math.random()*800,Math.random()*1000,Math.random()*3,.9)
-  }
-  const color=right?'#805d3210':'#805d321d'
-  for(let i=0;i<1000;i+=32){
-    rule(0,i,800,color,1);rule(i,0,1,color,1000)
-  }
-  const number=String(index+1).padStart(2,'0')
-  const top=right?'PROJECT  /  '+String(Math.floor(index/2)+1).padStart(2,'0'):'ENGINEERING NOTEBOOK'
-  label(top,86,81,'500 21px Karla',teal,'left',3)
-  label(right?'Duc Le':'Vol. I',716,83,'500 37px Caveat',rust,'right')
-  rule(85,106,630,'#92683d88')
+  const page=sheet()
+  const {c,label,rule,finish}=page
+  const top=right?'PROJECT   '+String(Math.floor(index/2)+1).padStart(2,'0'):'ENGINEERING NOTEBOOK'
+  stationery(page,index,top,right?'Duc Le':'Vol. I')
   if(!right){
     label(spread.figure,400,192,'500 56px Caveat',teal,'center')
     c.save();c.globalCompositeOperation='multiply'
@@ -100,30 +87,15 @@ export function print(index,art){
   }else{
     const lines=spread.title.split('\n')
     lines.forEach((line,i)=>{
-      c.font='600 86px "Cormorant Garamond"'
+      c.font='500 80px Caveat'
       c.letterSpacing='0px'
-      const size=Math.min(86,86*628/c.measureText(line).width)
-      label(line,84,lines.length===1?252:215+83*i,`600 ${size}px "Cormorant Garamond"`,ink)
+      const size=Math.min(80,80*628/c.measureText(line).width)
+      label(line,82,lines.length===1?232:199+74*i,`500 ${size}px Caveat`,teal)
     })
-    rule(87,344,90,rust,4)
-    label(spread.body[0],86,416,'500 40px Caveat',rust)
-    let y=493
-    for(const paragraph of spread.body.slice(1)){
-      c.font='30px Georgia';c.letterSpacing='0px'
-      let line=''
-      for(const word of paragraph.split(' ')){
-        const next=line?line+' '+word:word
-        if(c.measureText(next).width>635){
-          label(line,86,y,'30px Georgia');y+=42;line=word
-        }else line=next
-      }
-      label(line,86,y,'30px Georgia');y+=70
-    }
+    const start=lines.length===1?309:346
+    label(spread.body[0],84,start,'500 39px Caveat',rust)
+    handwriting(page,spread.body.slice(1).map(t=>[t]),start+71,895)
   }
-  label('—   '+number+'   —',400,957,'500 22px Karla','#856a45','center',2)
-  const gutter=c.createLinearGradient(right?0:800,0,right?800:0,0)
-  for(const [p,col] of [[0,'#361a09a8'],[.014,'#5c361658'],[.06,'#71491616'],[.14,'#ffffff08'],[.94,'#42260500'],[1,'#74471b18']])gutter.addColorStop(p,col)
-  c.fillStyle=gutter;c.fillRect(0,0,800,1000)
   return finish()
 }
 

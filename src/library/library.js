@@ -1,3 +1,4 @@
+import {viewBar} from '../view-bar.js'
 import {binding} from '../notebook/binding'
 import {commonplace as entries} from '../content/commonplace'
 import * as print from './print'
@@ -21,19 +22,17 @@ export function openLibrary({dialog,icon,close,reduced,slug}){
     <h1 class="visually-hidden" id="title">Anime</h1>
     <div class="binding"><canvas aria-hidden="true"></canvas></div>
     <figure hidden class="still"></figure>
-    <button class="slot" aria-label="Pull Anime from the shelf"></button>
-    <div class="book-bar"><button data-close></button>
+    ${viewBar(icon,`
       <a class="contents-link" href="#library/trees">Database notes</a>
       <button data-text>Text view</button>
-    </div>
-    <button class="take">Open Anime ${icon('ArrowRight')}</button>
+    `,{animatedExit:true})}
     <div class="book-controls">
       <button data-prev aria-label="Previous page">${icon('ArrowLeft')}</button>
       <span aria-live="polite"></span>
       <button data-next aria-label="Next page">${icon('ArrowRight')}</button>
     </div>
     <section class="transcript" tabindex="0" hidden>${entries.map(e=>`<h2>${e.title}</h2><small>${e.section} · ${e.credit}${e.sample?' · Sample':''}</small>${e.source?`<p><a href="${e.source}" target="_blank" rel="noopener"><img loading="lazy" src="${e.image}" alt="${e.alt||e.caption}">${e.attribution||'Official still'} · ${e.episode}</a><br><small>${e.rights}</small></p>`:''}<p>${e.note.split('\n').join('</p><p>')}</p><p><em>${e.margin}</em></p>`).join('')}</section>`
-  const slot=find('.slot'),take=find('.take'),bar=find('[data-close]'),canvas=find('canvas')
+  const bar=find('[data-close]'),canvas=find('canvas')
   const prev=find('[data-prev]'),next=find('[data-next]'),text=find('.transcript'),toggle=find('[data-text]')
   const single=()=>canvas.clientWidth<700&&canvas.clientHeight>canvas.clientWidth*.85
   function update(){
@@ -46,9 +45,6 @@ export function openLibrary({dialog,icon,close,reduced,slug}){
     if(!open)find('.still').hidden=true
     over=false
     dialog.classList.toggle('in-hand',open)
-    bar.innerHTML=icon('ArrowLeft')+(open?'Shelf':'Room')
-    find('.contents-link').hidden=open
-    slot.hidden=take.hidden=open
     find('.book-controls').hidden=!open
     update()
   }
@@ -118,9 +114,6 @@ export function openLibrary({dialog,icon,close,reduced,slug}){
     }else wanted=Math.max(0,Math.min(entries.length-1,wanted+dir))
     update();wake()
   }
-  function pick(){
-    state(true);bar.focus({preventScroll:true});wake()
-  }
   function transcript(){
     text.hidden=!text.hidden
     dialog.classList.toggle('reading',!text.hidden)
@@ -133,15 +126,8 @@ export function openLibrary({dialog,icon,close,reduced,slug}){
   }
   function back(){
     if(!text.hidden&&!toggle.hidden)return transcript()
-    if(!reading||toggle.hidden)return close()
-    turn=null;wanted=shown
-    model?.show(shown,null)
-    state(false);take.focus({preventScroll:true});wake()
-    if(slug)history.replaceState(null,'','#library')
+    close()
   }
-  slot.onpointerenter=()=>{over=true;wake()}
-  slot.onpointerleave=()=>{over=false;wake()}
-  slot.onclick=take.onclick=pick
   bar.onclick=back
   toggle.onclick=transcript
   prev.onclick=()=>step(-1);next.onclick=()=>step(1)
@@ -155,7 +141,8 @@ export function openLibrary({dialog,icon,close,reduced,slug}){
     if(e.key==='Escape'){e.preventDefault();back()}
     if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
   },{signal:abort.signal})
-  state(direct>=0||slug==='commonplace')
+  // Selecting the shelf automatically pulls out and opens the volume.
+  state(true)
   dialog.showModal()
   bar.focus()
   const observer=new ResizeObserver(()=>{if(model){model.resize();update();render()}})
@@ -169,7 +156,6 @@ export function openLibrary({dialog,icon,close,reduced,slug}){
     console.warn('Using the Anime transcript',error)
     if(text.hidden)transcript()
     toggle.hidden=true
-    bar.textContent='Room'
   })
   return ()=>{
     abort.abort();observer.disconnect();cancelAnimationFrame(raf)

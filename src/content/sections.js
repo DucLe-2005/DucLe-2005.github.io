@@ -5,8 +5,11 @@ export const sections = {
     ['writing-room','Selected projects','Engineering notebook']
   ]],
   journal:['Journal','PenLine',[.667,.717],[
-    ['afternoon','The hour the light moves','Sample journal entry',`
-    <p>For about ten minutes every afternoon, a little square of light lands on the brass handle of the desk drawer. It catches the underside of the lamp and turns the green glass almost yellow.</p><p>I keep thinking I should move the desk a little closer to the window. Then the light would fall somewhere else.</p><p>For now the desk stays.</p>`]
+    // Newest first. Each date is also the entry’s URL.
+    ['2026-12-25', `
+      <p>It’s Christmas, and I don’t have anything special planned. I’ll keep watching Hyouka, practice a bit of LeetCode, and work on this website.</p>
+      <p>I hope I keep trying my best next year. More than anything, I hope my family stays healthy.</p>
+      <p>(And maybe an internship, pleasee.)</p>`]
   ]],
   library:['Library','Library',[.119,.35],[
     ['trees','B-trees, one page at a time','Database notes',`
@@ -23,7 +26,7 @@ export const sections = {
       `<p>I’m Duc. I left this letter on the desk so you’d have somewhere to start. I’m glad you found it.</p>`,
       `<p>I like figuring out how things work. Take this room. I wanted to know how a painting could feel like a place you could step into. That question led me to camera angles, the way light falls across wood, and how a page bends when you turn it.</p>
        <p>My <a href="#resume">résumé is in the typewriter</a>. You’ll find the things I’ve built in <a href="#projects">my project book</a> and my technical notes on <a href="#blog">the blog</a>.</p>`,
-      `<p>For a quieter moment, there’s <a href="#journal/afternoon">a page from my journal</a> or a seat at the piano. Make yourself at home.</p>`
+      `<p>For a quieter moment, there’s <a href="#journal/2026-12-25">a page from my journal</a> or a seat at the piano. Make yourself at home.</p>`
     ]]
   ]]
 }
