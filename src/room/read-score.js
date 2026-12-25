@@ -1,7 +1,7 @@
 // Coordinates are pixels in piano.png. Keep the same framing in the
 // perspective camera and the canvas fallback.
 export function scoreControls(view,travel,reduced,icon){
-  const hit=view.querySelector('.score'),back=view.querySelector('.leave-piano')
+  const hit=view.querySelector('.score')
   const bar=document.createElement('div')
   bar.className='score-controls'
   bar.innerHTML=`<button aria-label="Previous page">${icon('ArrowLeft')}</button>
@@ -60,9 +60,8 @@ export function scoreControls(view,travel,reduced,icon){
     page=e?.clientX>view.clientWidth/2?1:0
     level=0
     view.classList.add('reading')
-    back.innerHTML=icon('ArrowLeft')+' Piano'
-    back.focus({preventScroll:true})
     focus(820)
+    plus.focus({preventScroll:true})
   }
   function reset(animate){
     if(!reading)return false
@@ -70,7 +69,6 @@ export function scoreControls(view,travel,reduced,icon){
     view.style.cursor=''
     drag=null
     view.classList.remove('reading','magnified')
-    back.innerHTML=icon('ArrowLeft')+' Back to room'
     move({zoom:1,x:793,y:496},animate?680:0)
     if(animate)hit.focus({preventScroll:true})
     return true
@@ -103,7 +101,7 @@ export function scoreControls(view,travel,reduced,icon){
   view.onpointermove=e=>{
     if(!reading)return
     if(!drag){
-      view.style.cursor=!level&&e.target===view&&onBook(e)?'zoom-out':''
+      view.style.cursor=e.target===view&&!onBook(e)?'zoom-out':''
       return
     }
     if(e.pointerId!==drag.id)return
@@ -115,12 +113,12 @@ export function scoreControls(view,travel,reduced,icon){
   }
   view.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return
-    tapped=drag.onBook&&!drag.moved&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<=6
+    tapped=!drag.moved&&!drag.onBook&&!onBook(e)&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<=6
     drag=null
   }
   // Wait for the click so a touch cannot also activate the restored zoom-in button.
   view.onclick=e=>{
-    if(reading&&tapped&&e.target===view&&onBook(e))reset(true)
+    if(reading&&tapped&&e.target===view)reset(true)
     tapped=false
   }
   view.onlostpointercapture=e=>{if(e.pointerId===drag?.id)drag=null}

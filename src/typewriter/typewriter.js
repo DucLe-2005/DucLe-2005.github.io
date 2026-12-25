@@ -1,3 +1,4 @@
+import {viewBar} from '../view-bar.js'
 import '@fontsource/special-elite/latin-400.css'
 import './typewriter.css'
 import {articles} from '../content/articles.js'
@@ -38,7 +39,7 @@ function article(post,icon,fromBook){
 export function typewriter(dialog,icon,reduced){
   dialog.className='machine'
   dialog.innerHTML=`<div class="desk-art"></div><div class="feed"></div>
-    <div class="paper-guide"></div><button class="close" autofocus>${icon('ArrowLeft')} Room</button>`
+    <div class="paper-guide"></div>${viewBar(icon,'',{autofocus:true})}`
   const feed=dialog.querySelector('.feed')
   let revision=0
   function present(slug,fromBook,restore){

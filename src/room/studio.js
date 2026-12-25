@@ -346,6 +346,7 @@ export function createStudio(stage,reduced){
  target('library',book,[0,3.47,.13],[2.4,3.36,.65])
  target('piano',keys,[0,1.61,0],[3,2.49,1.21])
  function pick(e){
+   if(stage.closest(".scenery-only"))return
    const b=canvas.getBoundingClientRect()
    ray.setFromCamera(new T.Vector2(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height),camera)
    return ray.intersectObjects(targets,false)[0]?.object.name

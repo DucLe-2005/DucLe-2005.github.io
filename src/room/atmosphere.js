@@ -1,23 +1,4 @@
 import {width,height} from './artwork.js'
-import * as T from 'three'
-
-// Artwork coordinates run down from the top-left. Each row traces the two
-// edges of the loose front fold. The lining remains behind the moving hem.
-const folds = [
-  [[449,49,586,49],[424,126,569,126],[399,212,540,212],
-   [388,244,521,271],[361,286,491,325],[343,326,466,369],
-   [332,356,453,407],[324,389,445,439],[307,409,441,461],[298,428,438,473]],
-  [[1104,49,1236,49],[1116,165,1240,165],[1123,273,1241,273],
-   [1130,351,1246,351],[1142,414,1252,410],[1153,451,1257,450],
-   [1163,487,1262,472],[1174,526,1268,497],[1168,561,1272,514],[1160,587,1275,524]]
-]
-function along(rows,v,column) {
-  const t=v*(rows.length-1),i=Math.min(Math.floor(t),rows.length-2)
-  const at=k=>rows[Math.max(0,Math.min(rows.length-1,k))][column]
-  const a=at(i), b=at(i+1), f=t-i
-  const m=.5*(b-at(i-1)), n=.5*(at(i+2)-a)
-  return a+f*(m+f*(3*(b-a)-2*m-n+f*(2*(a-b)+m+n)))
-}
 
 // One gust passes through the room. The lighter twigs follow the cloth
 // at slightly different phases, using the same clock in both camera views.
@@ -25,58 +6,15 @@ export function breezeAt(t,side){
   return .52+.34*Math.sin(t*1.34+side*.86)+.13*Math.sin(t*2.08+side*2)
 }
 
-export function curtains(scene,texture,depth,lightMaterial){
-  const panels=folds.map((rows,side)=>{
-    const geometry=new T.PlaneGeometry(1,1,42,54)
-    const {position,uv}=geometry.attributes
-    const cloth=[]
-    for(let i=0;i<position.count;i++){
-      const u=uv.getX(i),v=1-uv.getY(i)
-      const x=T.MathUtils.lerp(along(rows,v,0),along(rows,v,2),u)
-      let y=T.MathUtils.lerp(along(rows,v,1),along(rows,v,3),u)
-      // Follow the scallops of the embroidered lower edges.
-      y+=v**9*(side?4*Math.sin(u*6.28): -11*Math.sin(Math.PI*u)+6*Math.sin(u*12.56))
-      const d=depth(x/width,y/height)
-      cloth.push({x,y,u,v,d})
-      uv.setXY(i,x/width,1-y/height)
-    }
-    const material=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false})
-    lightMaterial(material)
-    const panel=new T.Mesh(geometry,material)
-    panel.frustumCulled=false
-    panel.renderOrder=-1
-    scene.add(panel)
-    return (t,strength)=>{
-      panel.visible=strength>0
-      if(!panel.visible)return
-      const breeze=breezeAt(t,side)
-      for(let i=0;i<cloth.length;i++){
-        const {x,y,u,v,d}=cloth[i]
-        // The rail is fixed. Slack increases down the panel and toward its free edge.
-        const free=side?u:1-u
-        const slack=v*v*(1.32-.32*v)*strength
-        const phase=1.92*t-4*v+u*3.2+side
-        const wind=.74*breeze+.26*(.5+.5*Math.sin(phase))
-        const billow=slack*(.14+.52*wind)*(.48+.52*free)
-        const ripple=Math.sin(phase*1.41)*Math.sin(Math.PI*u)*slack
-        const z=d-billow
-        const dx=(side?1:-1)*slack*free*(side?18:24)*wind+3.1*ripple
-        const dy=slack*(5.1*wind+1.9*Math.sin(u*10+phase))*(.3+.7*free)
-        position.setXYZ(i,(x+dx-width/2)*z/height,(height/2-y-dy)*z/height,-z)
-      }
-      position.needsUpdate=true
-    }
-  })
-  return (time,strength)=>panels.forEach(update=>update(time,strength))
-}
-
 // Evaluate the sky and light in artwork space so they stay registered while
 // the camera moves. All sampling uses the original sRGB texture.
 export const atmosphereGLSL = `
 uniform sampler2D town;
+uniform vec2 valleyShift;
 uniform bool townReady;
 uniform float seconds;
 uniform float daylight;
+uniform vec4 sky; // morning, sunset, blue hour, projected shadow slope
 uniform float motion;
 uniform vec2 gust;
 float fade(float a,float b,float p){return smoothstep(a,b,p);}
@@ -112,12 +50,12 @@ vec3 atmosphere(vec2 uv,vec3 original){
       offset+=branch*bend;
       // Taper cloud movement around the leaves and the town.
       float ridge=358.-18.*band(721.,868.,57.,p.x)-58.*band(914.,992.,28.,p.x);
-      float sky=band(657.,997.,54.,p.x)*fade(canopy,canopy+14.,p.y)
+      float driftMask=band(657.,997.,54.,p.x)*fade(canopy,canopy+14.,p.y)
                *(1.-fade(ridge-18.,ridge,p.y));
       float drift=20.*sin(.153*t)+4.5*sin(.29*t);
       float lift=2.4*sin(t*.39+p.x*.023)+1.2*sin(t*.59+p.y*.05);
       vec2 delta=vec2(-drift*(.76+.24*fade(149.,336.,p.y)),lift);
-      offset+=delta*sky;
+      offset+=delta*driftMask;
     }else if(p.y<141.){
       // Small leaves seen beyond the transom. Leave each wooden bar fixed.
       float panes=band(605.,655.,8.,p.x)+band(680.,744.,8.,p.x)
@@ -131,13 +69,25 @@ vec3 atmosphere(vec2 uv,vec3 original){
       float sill=band(658.,839.,14.,p.x)*band(495.,541.,11.,p.y);
       offset=sill*vec2(2.3*gust.x+.58*sin(t*3.1+p.x*.081),.82*gust.y);
     }else{
-      float left=band(530.,567.,7.,p.x)*
-        (band(280.,340.,9.,p.y)+band(352.,431.,9.,p.y)+band(446.,486.,9.,p.y));
+      float left=band(532.,568.,7.,p.x)*fade(268.,285.,p.y)*
+        (band(280.,340.,9.,p.y)+band(352.,431.,9.,p.y)+band(446.,481.,9.,p.y));
       float right=band(1083.,1115.,7.,p.x)*band(165.,243.,9.,p.y);
       offset=(left+right)*vec2(1.6*mix(gust.x,gust.y,right),.7*sin(t*2.8+p.y*.06));
     }
     vec2 src=p+offset;
     color=textureGrad(map,vec2(src.x/${width}.,1.-src.y/${height}.),du,dv).rgb;
+  }
+  // Petals overlap the lamp, lace and window mullions. Vary their light
+  // without moving any of those pixels or resampling the window behind them.
+  if(motion>0. && p.y<714. && (p.x<590. || p.x>1300.)){
+    float pink=fade(.09,.32,original.r-original.g)*fade(.005,.08,original.b-original.g);
+    float flowers=band(396.,586.,12.,p.x)*band(475.,596.,10.,p.y)*pink;
+    float shelf=band(56.,152.,32.,p.x)*band(60.,714.,80.,p.y)*fade(98.,652.,p.y);
+    float pianoVine=band(1320.,1415.,32.,p.x)*band(268.,477.,31.,p.y)*fade(270.,431.,p.y);
+    float green=fade(.012,.09,original.g-original.b)*fade(-.15,.015,original.g-original.r);
+    float wind=mix(gust.x,gust.y,fade(510.,1380.,p.x));
+    float wave=sin(t*1.4-p.y*.032+p.x*.022+wind);
+    color*=1.+.09*(flowers+(shelf+pianoVine)*green)*wave*daylight;
   }
   // Project the valley into the clear opening in artwork coordinates.
   // Retain the painted branches and sill ivy in front of the distant roofs.
@@ -145,17 +95,18 @@ vec3 atmosphere(vec2 uv,vec3 original){
   if(townReady && opening>0.){
     vec2 scale=vec2(1586./678.,992./381.);
     vec2 st=vec2(.563,.5)+(uv-vec2(827./1586.,1.-350.5/992.))*scale;
+    st-=valleyShift/vec2(678.,381.);
     vec3 valley=textureGrad(town,st,du*scale,dv*scale).rgb;
     float canopy=(1.-fade(854.,871.,p.x))*(1.-fade(291.,315.,p.y));
     float trailing=fade(482.,505.,p.y)*(1.-fade(813.,843.,p.x));
     float foliage=max(canopy,trailing);
     float green=fade(.015,.11,color.g-color.b)*fade(-.14,-.02,color.g-color.r);
     float ivy=foliage*green;
-    vec2 flock=p-vec2(610.+mod(t*13.,450.),242.+13.*sin(t*.6));
+    vec2 flock=p-vec2(valleyShift.x,-valleyShift.y)-vec2(610.+mod(t*13.,450.),242.+13.*sin(t*.6));
     float birds=swift(flock/vec2(6.,1.),0.)
                +swift((flock-vec2(19.,-9.))/vec2(4.,.8),2.)
                +swift((flock-vec2(33.,5.))/vec2(5.,.9),4.);
-    valley=mix(valley,vec3(.018,.034,.055),birds*motion);
+    valley=mix(valley,vec3(.018,.034,.055),birds*motion*daylight);
     color=mix(color,valley,opening*(1.-ivy));
   }
   // Moving leaf shadows break up the warm shafts crossing the desk and floor.
@@ -165,7 +116,7 @@ vec3 atmosphere(vec2 uv,vec3 original){
     float floorLight=fade(868.,934.,p.y);
     float keys=band(400.,680.,85.,p.y)*fade(1210.,1380.,p.x);
     float surfaces=max(max(desk,floorLight),keys);
-    float angle=p.x+.62*p.y+29.*sin(t*.31);
+    float angle=p.x+.62*700.+sky.w*(p.y-700.)+29.*sin(t*.31);
     float leaves=sin(.047*angle+.9*sin(.85*t+p.y*.045))
                 +.62*sin(.092*angle-.07*p.y+.78*t)+.42*sin(p.y*.15+.6*t);
     float shafts=.5+.5*sin(angle*.012+.53*sin(t*.43));

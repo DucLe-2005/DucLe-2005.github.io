@@ -5,7 +5,7 @@ dialog.machine.resume{
 .resume .feed:after,.resume-slip{width:min(87vw,calc(var(--art-width)*.46),690px)}
 .resume .resume-slip{
   height:42dvh;flex-direction:column;gap:3dvh;padding-bottom:4dvh;
-  background:linear-gradient(115deg,#fff9e9,#fff2d6 70%,#ebd5a8);
+  background:var(--fresh-sheet);
   box-shadow:0 6px 24px #230e0688;animation:feed .76s ease-out both;
   color:#33271c;font:400 clamp(32px,8dvh,76px) var(--type);
 }

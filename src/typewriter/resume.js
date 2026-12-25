@@ -1,3 +1,4 @@
+import {viewBar} from '../view-bar.js'
 import '@fontsource/special-elite/latin-400.css'
 import './typewriter.css'
 import './resume.css'
@@ -13,9 +14,9 @@ export function openResume(dialog,icon){
       </button>
     </div>
     <div class="paper-guide"></div>
-    <button class="close">${icon('ArrowLeft')} Room</button>
+    ${viewBar(icon)}
     <section class="resume-reader" hidden>
-      <div class="resume-tools">
+      <div class="resume-tools view-actions">
         <button data-return>${icon('ArrowLeft')} Typewriter</button>
         <button data-zoom aria-pressed="false">Zoom</button><a href="/Duc_Le_resume.pdf" target="_blank" rel="noopener">PDF</a>
         <a href="/Duc_Le_resume.pdf" download>Download</a>

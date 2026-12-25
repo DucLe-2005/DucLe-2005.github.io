@@ -8,16 +8,70 @@ float pool(vec2 p,vec2 center,vec2 radius){
   vec2 q=(p-center)/radius;
   return exp(-dot(q,q));
 }
+// Keep distant lights fixed to the town, even when the camera moves.
+float seedAt(vec2 cell){
+  vec3 q=fract(cell.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+vec3 outsideLight(vec2 p,vec3 paint,vec3 color){
+  float night=(1.-smoothstep(.02,.36,daylight))*(1.-.65*sky.z);
+  float heightFade=smoothstep(86.,315.,p.y);
+  // Separate sky and clouds from the trees, woodwork and rooftops.
+  float clearSky=smoothstep(.015,.21,paint.b-paint.r)*smoothstep(.15,.61,paint.b);
+  float cloud=smoothstep(.37,.86,min(paint.b,paint.g))*smoothstep(-.08,.03,paint.b-paint.r);
+  float air=max(clearSky,cloud)*(1.-smoothstep(284.,322.,p.y));
+  vec3 twilight=mix(vec3(.014,.028,.11),vec3(.32,.22,.38),heightFade);
+  float dawn=sky.z*(1.-smoothstep(-.5,.5,sky.w));
+  twilight=mix(twilight,mix(vec3(.09,.23,.46),vec3(.61,.73,.84),heightFade),dawn);
+  vec3 midnight=mix(vec3(.004,.012,.048),vec3(.036,.081,.165),heightFade);
+  vec3 skyColor=mix(midnight,twilight,sky.z)+cloud*vec3(.035,.042,.064);
+  skyColor=mix(skyColor,paint,daylight);
+  skyColor=mix(skyColor,vec3(.96,.66,.36),.34*sky.x*heightFade);
+  vec3 afterglow=mix(vec3(.26,.13,.29),vec3(1.,.41,.10),heightFade);
+  skyColor=mix(skyColor,afterglow+cloud*vec3(.35,.24,.14),sky.y);
+  if(night>0.){
+    vec2 cell=floor(p/17.);
+    float n=seedAt(cell);
+    vec2 star=mod(p,17.)-3.-11.*vec2(n,seedAt(cell.yx));
+    float shine=(.67+.23*sin(seconds*1.8+64.*n))*smoothstep(.64,.95,n);
+    float moon=length(p-vec2(891.,217.));
+    skyColor+=night*vec3(.79,.88,1.)*(shine*exp(-dot(star,star)*1.9)*(1.-cloud)
+      +.92*(1.-smoothstep(12.,13.,moon))+.21*exp(-moon*moon/1350.));
+    // Slow fireflies along the ivy at the sill.
+    if(p.y>425. && p.y<533.){
+      float i=floor((p.x-656.)/57.);
+      float phase=i*17.4;
+      vec2 bug=vec2(684.+57.*i+13.*sin(.57*seconds+phase),
+                    477.+28.*sin(phase+.39*seconds));
+      float d=dot(p-bug,p-bug);
+      color+=night*vec3(1.,.79,.21)*pow(.5+.5*sin(phase+1.4*seconds),3.)
+             *(exp(-d*.68)+.1*exp(-d*.028));
+    }
+  }
+  return mix(color,skyColor,air);
+}
 vec3 illuminate(vec2 uv,vec3 paint){
   vec2 p=vec2(uv.x,1.-uv.y)*vec2(${width}.,${height}.);
   float dusk=1.-daylight;
   float windowLight=band(455.,1190.,125.,p.x)*band(24.,595.,65.,p.y);
-  float horizon=pool(p,vec2(824.,378.),vec2(235.,100.));
   float table=band(622.,800.,42.,p.y)*band(128.,1385.,112.,p.x);
-  // Cool skylight reaches the back wall. The last peach light stays low.
-  vec3 evening=paint*mix(vec3(.15,.205,.34),vec3(.115,.205,.52),windowLight);
-  evening+=horizon*vec3(.64,.18,.022)*paint.r;
-  vec3 color=mix(paint,evening,dusk);
+  float luma=dot(paint,vec3(.26,.65,.09));
+  // Suppress baked sun flecks on varnish and fabric as daylight recedes.
+  vec3 base=mix(paint,vec3(luma),.63);
+  vec3 cool=mix(vec3(.108,.16,.29),vec3(.105,.19,.36),windowLight);
+  vec3 ambient=base*cool/(1.+1.75*luma)+base*sky.z*vec3(.08,.12,.24);
+  vec3 color=mix(ambient,paint,daylight);
+  float west=pool(p,vec2(1030.,535.),vec2(608.,368.));
+  float east=pool(p,vec2(563.,526.),vec2(595.,394.));
+  color*=1.+sky.x*vec3(.31*east,.045,-.23)+sky.y*vec3(.44+.53*west,-.23,-.55);
+  color+=sky.x*east*vec3(.066,.032,.008)*sqrt(luma);
+  color+=sky.y*west*vec3(.14,.039,.006)*sqrt(luma);
+  if(p.x>656. && p.x<998. && p.y>160. && p.y<541.){
+    color=outsideLight(p,paint,color);
+  }else if(p.y<141. && p.y>48. && p.x>595. && p.x<1090.){
+    color=mix(color,outsideLight(p,paint,color),smoothstep(.03,.22,paint.b-paint.r));
+  }
   vec3 gold=vec3(1.,.54,.145);
   float shade=pool(p,vec2(361.,509.),vec2(70.,25.));
   float bulb=pool(p,vec2(358.,536.),vec2(58.,5.));

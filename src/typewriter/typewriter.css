@@ -1,6 +1,7 @@
 dialog.machine{
   --art-width:max(100vw,212dvh);
   --roller:79dvh;
+  --fresh-sheet:linear-gradient(112deg,#fffefaad,#fffef8a6 65%,#fffcf275),var(--cotton,none) center top/465px 562.5px #faf1de;
   --type:'Special Elite',monospace;
   --red:#913e29;
   position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
@@ -18,13 +19,11 @@ dialog.machine{
   clip-path:polygon(0 60.3%,27.7% 60.3%,28% 59.5%,29.5% 59.5%,29.5% 60.3%,46% 60.3%,47% 57.4%,47.9% 57.4%,47.9% 60%,48.35% 60%,48.35% 56.65%,49% 56.65%,49% 60%,51% 60%,51% 56.65%,51.6% 56.65%,51.6% 60%,52% 60%,52% 57.4%,53% 57.4%,54% 60.3%,70.7% 60.3%,70.7% 59.5%,72.3% 59.5%,72.5% 60.3%,100% 60.3%,100% 100%,0 100%);
 }
 .night + .machine .desk-art{filter:brightness(.55) sepia(.26)}
-.machine .close{position:absolute;top:22px;left:3vw;background:var(--glass);color:#ffefcd;border:var(--edge);padding:0 18px;border-radius:25px;z-index:2}
-.machine .close:hover{color:var(--gold);text-decoration:none}
 .feed{position:absolute;inset:0 0 calc(100% - var(--roller) - 2px);overflow:clip;display:flex;align-items:flex-end;justify-content:center}
 .typed-sheet{
   position:relative;width:min(94vw,calc(var(--art-width)*.466),820px);height:calc(100% - 5dvh);
   padding:clamp(20px,4dvh,54px) clamp(24px,5vw,76px) 6dvh;overflow:auto;
-  background:linear-gradient(112deg,#fff9e8,#fff6df 50%,#f8e6c4);color:#30251c;
+  background:var(--fresh-sheet);color:#30251c;
   box-shadow:inset 0 1px 0 #fff,0 6px 26px #170e0380;
   scrollbar-width:thin;scrollbar-color:#9b724b transparent;animation:feed .83s cubic-bezier(.22,.67,.21,1) both;
   font:500 16px Karla;
@@ -46,20 +45,18 @@ dialog.machine{
 .machine .paginate a{justify-content:flex-start}
 .machine .paginate a:last-child{justify-content:flex-end}
 .machine .post{padding-top:0;scroll-padding-top:72px}
-.machine .post-tools{position:sticky;top:0;padding:10px 0;background:#fff5df;border-bottom:1px solid #b39871;gap:8px}
+.machine .post-tools{position:sticky;top:0;padding:10px 0;background:var(--fresh-sheet);border-bottom:1px solid #b39871;gap:8px}
 .machine .copy{max-width:65ch;margin:32px auto}
 .machine .copy h1{font-size:clamp(31px,4.7dvh,46px)}
 .machine .copy .imprint{justify-content:flex-start;gap:7px}
 .machine .copy p{font:18px/1.7 Georgia,serif}
 .machine .copy pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .machine .copy h2{font-size:31px}
-.machine.expanded{--roller:100dvh}
 .machine.expanded .feed{bottom:0;background:#22100661}
 .machine.expanded .typed-sheet{height:100%;width:min(100%,860px)}
 .machine.expanded .paper-guide{display:none}
 .machine.expanded .feed:after{display:none}
 @media(max-width:1110px){
-  .machine .close{left:12px;top:10px;min-height:40px;font-size:14px}
   .machine .typed-sheet,.machine.expanded .typed-sheet{height:calc(100% - 60px)}
   .machine .post-tools{font-size:14px}
   .machine .post-tools a{gap:5px}
@@ -75,4 +72,16 @@ dialog.machine{
   .machine .copy p{font-size:17px}
   .machine .copy .imprint{letter-spacing:.06em}
 }
-@media(max-height:540px){.machine{--roller:88dvh!important}.machine.expanded{--roller:100dvh!important}}
+@media(max-height:540px){.machine{--roller:88dvh!important}}
+
+/* Keep the live room visible behind the carriage. The complete illustration
+   stays in place for the still image fallback and alternate studio. */
+#room:has(#stage.painted):not(.studio) + .machine{
+  background:transparent;
+  animation-name:carriage-in;
+}
+#room:has(#stage.painted):not(.studio) + .machine :is(.desk-art,.paper-guide){
+  mask:url(./machine.svg) center/100% 100% no-repeat;
+  filter:brightness(var(--machine-light,1)) sepia(var(--machine-warmth,0));
+}
+@keyframes carriage-in{from{opacity:0}}

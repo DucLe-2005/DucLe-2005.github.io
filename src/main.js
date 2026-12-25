@@ -1,3 +1,5 @@
+import {roomClock} from './room/time.js'
+import {preparePaper} from './notebook/paper.js'
 import {scoreControls} from './room/read-score.js'
 import {pianoSurface} from './room/score.js'
 import {createRoom} from './room/scene.js'
@@ -5,9 +7,10 @@ import {areas,width,height} from './room/artwork.js'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/karla/latin-500.css'
 import './style.css'
+import './view-bar.css'
 import {sections} from './content/sections.js'
-import {createElement,Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,Sun,Moon,X,ArrowLeft,ArrowRight} from 'lucide'
-const icons={Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,Sun,Moon,X,ArrowLeft,ArrowRight}
+import {createElement,Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,X,ArrowLeft,ArrowRight} from 'lucide'
+const icons={Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,X,ArrowLeft,ArrowRight}
 const $=s=>document.querySelector(s)
 const icon=name=>createElement(icons[name],{width:20,height:20,'stroke-width':1.55,'aria-hidden':true}).outerHTML
 document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
@@ -38,17 +41,15 @@ try {
     travel=createStudio(stage,reduced)
   }
   if(travel.studio)room.classList.add('studio')
-} catch(error){console.warn('Using illustrated view',error)}
-function setLamp(on){
-  room.classList.toggle('lamp-on',on)
-  travel.lamp?.(on)
-  surfaces.querySelector('[data-area=lamp]')?.setAttribute('aria-pressed',String(on))
+} catch(error){
+  stage.classList.add('still')
+  console.warn('Using illustrated view',error)
 }
+let timeControls
 const surfaces=document.createElement('div')
 surfaces.id='surfaces'
 if(!travel.studio){
   stage.insertBefore(surfaces,$('#pins'))
-  for(const pin of $('#pins').children)if(!['#resume','#about','#library'].includes(pin.hash))pin.href='#visit/'+pin.hash.slice(1)
   for(const [key,[x,y,w,h]] of Object.entries(areas)){
     const el=document.createElement('button')
     const label=sections[key]?.[0] || (key==='lamp'?'Desk lamp':'Look outside')
@@ -56,37 +57,31 @@ if(!travel.studio){
     el.dataset.area=key
     el.style.cssText='left:'+x/width*100+'%;top:'+y/height*100+'%;width:'+w/width*100+'%;height:'+h/height*100+'%'
     if(sections[key]&&key!=='piano')el.tabIndex=-1
-    if(key==='lamp'){
-      el.setAttribute('aria-pressed','false')
-      el.onclick=()=>setLamp(!room.classList.contains('lamp-on'))
-    }else el.onclick=()=>location.hash=['resume','about','library','piano'].includes(key)?key:'visit/'+key
+    if(key!=='lamp')el.onclick=()=>location.hash=key==='window'?'visit/window':key
     surfaces.append(el)
   }
+  timeControls=roomClock(room,travel)
   const back=document.createElement('button')
   back.id='return'
-  back.innerHTML=icon('ArrowLeft')+' Back to room'
+  back.innerHTML=icon('ArrowLeft')+' Room'
   room.append(back)
   back.onclick=close
-  const actions=document.createElement('div')
-  actions.id='visit'
-  room.append(actions)
+  view.addEventListener('click',()=>{
+    if(active==='window'||active==='piano')close()
+  })
 }
 const pianoView=document.createElement('div')
 pianoView.id='piano-view'
 pianoView.inert=true
 pianoView.innerHTML=`<canvas aria-hidden="true"></canvas>
-  <button class="leave-piano">${icon('ArrowLeft')} Back to room</button>
   <button class="score" aria-label="Zoom in on sheet music"></button>`
 room.append(pianoView)
 const score=pianoView.querySelector('.score')
-pianoView.querySelector('.leave-piano').onclick=close
 const resetScore=scoreControls(pianoView,travel,reduced,icon)
-const verbs={projects:'Open project book',journal:'Read journal',library:'Browse library',about:'Open letter'}
 function centerView(){
   view.scrollTo({left:(stage.clientWidth-view.clientWidth)/2,behavior:reduced.matches?'instant':'smooth'})
 }
 function visit(id){
-  const actions=$('#visit')
   if(!active)previousFocus=document.activeElement
   active=id
   dialog.close()
@@ -95,10 +90,10 @@ function visit(id){
   room.classList.add('outside')
   centerView()
   travel(id)
-  actions.replaceChildren()
-  if(verbs[id])actions.insertAdjacentHTML('beforeend','<a href="#'+id+'">'+verbs[id]+icon('ArrowRight')+'</a>')
   document.title=(sections[id]?.[0]|| 'Window')+' · Duc Le'
-  $('#return').focus({preventScroll:true})
+  const back=$('#return')
+  timeControls.hidden=false
+  back.focus({preventScroll:true})
 }
 function resize(){
   const w=view.clientWidth,h=view.clientHeight
@@ -119,18 +114,9 @@ function toggle(el,name,label){
   el.title=label
   el.setAttribute('aria-label',label)
 }
-if($('#light')){
-$('#light').setAttribute('aria-label','Switch to evening')
-$('#light').onclick=()=>{
-  const dark=room.classList.toggle('night')
-  if(!travel.studio)setLamp(dark)
-  $('#light').setAttribute('aria-label',dark?'Switch to afternoon':'Switch to evening')
-  $('#light').innerHTML=icon(dark?'Moon':'Sun')+'<span>'+(dark?'Evening':'Afternoon')+'</span>'
-}
-}
 $('#hide').onclick=()=>{
-  const hidden=$('#pins').hidden=!$('#pins').hidden
-  toggle($('#hide'),hidden?'EyeOff':'Eye',hidden?'Show markers':'Hide markers')
+  const hidden=room.classList.toggle('scenery-only')
+  toggle($('#hide'),hidden?'EyeOff':'Eye',hidden?'Show room controls':'Hide room controls')
 }
 if(!document.fullscreenEnabled) $('#expand').hidden=true
 $('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
@@ -163,10 +149,11 @@ function route(){
   routeVersion++
   const origin=lastRoute
   if(/^#letters(\/|$)/.test(location.hash))history.replaceState(null,'',location.hash.replace('#letters','#blog'))
-  if(location.hash==='#visit/library')history.replaceState(null,'','#library')
-  if(location.hash==='#visit/piano')history.replaceState(null,'','#piano')
-  if(location.hash==='#visit/about')history.replaceState(null,'','#about')
-  if(location.hash==='#visit/letters')history.replaceState(null,'','#blog')
+  // Old close-up links now lead straight to the corresponding reader.
+  const legacy=location.hash.match(/^#visit\/([^/]+)(.*)$/)
+  if(legacy && (Object.hasOwn(sections,legacy[1])||['letters','blog'].includes(legacy[1]))){
+    history.replaceState(null,'','#'+(legacy[1]==='letters'?'blog':legacy[1])+legacy[2])
+  }
   lastRoute=location.hash
   if(lastRoute.split('/')[0]!=='#blog'){
     machine?.dispose()
@@ -177,9 +164,11 @@ function route(){
   releaseLetter=undefined
   releaseBook?.()
   releaseBook=undefined
+  if(timeControls)timeControls.hidden=true
   room.classList.remove('outside')
   clearTimeout(timer)
   const [id,slug]=location.hash.slice(1).split('/')
+  if(['projects','library','journal','resume','blog'].includes(id))preparePaper()
   pianoView.inert=id!=='piano'
   if(id==='piano'){
     if(!active)previousFocus=document.activeElement
@@ -188,7 +177,6 @@ function route(){
     room.inert=false
     room.classList.remove('moving')
     room.classList.add('outside')
-    $('#visit')?.replaceChildren()
     if(!travel.pianoDetail)centerView()
     travel('piano')
     document.title='Piano · Duc Le'
@@ -203,7 +191,7 @@ function route(){
         pianoView.classList.add('ready')
       }).catch(()=>{}) // Keep the room camera view and diary link if the painting is unavailable.
     }
-    pianoView.querySelector('.leave-piano').focus({preventScroll:true})
+    score.focus({preventScroll:true})
     if(slug==='practice'||slug==='diary'||slug==='score')score.click()
     return
   }
@@ -249,7 +237,7 @@ function route(){
     if(entering){
       dialog.close()
       centerView()
-      travel('resume')
+      travel(travel.studio?'resume':'blog')
       const art=new Image()
       art.src='/typewriter.png'
     }
@@ -261,7 +249,7 @@ function route(){
     })
     return
   }
-  if(!travel.studio && id==='visit' && (Object.hasOwn(sections,slug)||slug==='window')){
+  if(!travel.studio && id==='visit' && slug==='window'){
     visit(slug)
     return
   }

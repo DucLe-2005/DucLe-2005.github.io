@@ -1,0 +1,33 @@
+:root{--view-top:clamp(10px,2.4dvh,22px);--view-side:max(12px,3vw)}
+.view-bar{
+  position:absolute;inset:var(--view-top) var(--view-side) auto;z-index:6;
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  pointer-events:none;
+}
+.view-bar>:first-child{margin-right:auto}
+.view-bar>:last-child:not(:first-child){margin-left:auto}
+dialog .view-bar>:is(button,a),:is(header,dialog) .view-actions>:is(button,a),button#return{
+  pointer-events:auto;min-height:44px;min-width:44px;padding:0 10px;gap:8px;
+  background:none;border:none;border-radius:2px;box-shadow:none;
+  color:#fff4da;font:600 18px/1.15 'Cormorant Garamond',serif;
+  letter-spacing:.025em;white-space:nowrap;
+  text-shadow:0 1px 3px #190d07,0 0 8px #190d07,0 0 16px #190d07;
+}
+:is(.view-bar,.view-actions,#return) svg{
+  width:16px;height:16px;color:#efcd8d;filter:drop-shadow(0 1px 1px #190d07) drop-shadow(0 0 3px #190d07);
+}
+dialog :is(.view-bar,.view-actions)>:is(button,a):hover,button#return:hover{
+  background:none;color:var(--gold);text-decoration:none;
+}
+:is(.view-bar,.view-actions)>:focus-visible,button#return:focus-visible{
+  outline:1px solid #f8db9c;outline-offset:-2px;
+}
+@media(max-width:540px),(max-height:460px){
+  :root{--view-top:8px;--view-side:10px}
+  dialog .view-bar>:is(button,a),:is(header,dialog) .view-actions>:is(button,a),button#return{
+    font-size:16px;gap:5px;padding-inline:6px;
+  }
+}
+@media(max-width:360px){
+  dialog .view-bar>:is(button,a),:is(header,dialog) .view-actions>:is(button,a){font-size:15px;padding-inline:3px}
+}

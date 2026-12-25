@@ -17,7 +17,7 @@ export function openNotebook({dialog,entry,reduced,icon,close,slug,chapterList,o
       <button data-read>${icon('Library')} Text view</button></div>
     ${chapterList?`<section class="chapter-list"><small>${entry[2]}</small><h2>${entry[1]}</h2>
       ${spreads.map((post,i)=>`<a href="#projects/${post.id}"><span>0${i+1}</span>${post.title}</a>`).join('')}
-      <a href="#blog">Technical blog ${icon('ArrowRight')}</a></section>`:''}
+    </section>`:''}
     <div class="binding"><canvas aria-hidden="true"></canvas></div>
     <div class="book-controls">
       <button data-gallery hidden aria-label="View screenshots">${icon('ZoomIn')}<span>Screens</span></button>
