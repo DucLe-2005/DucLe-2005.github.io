@@ -9,8 +9,8 @@ import '@fontsource/karla/latin-500.css'
 import './style.css'
 import './view-bar.css'
 import {sections} from './content/sections.js'
-import {createElement,Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,X,ArrowLeft,ArrowRight} from 'lucide'
-const icons={Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,X,ArrowLeft,ArrowRight}
+import {createElement,Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,X,ArrowLeft,ArrowRight,VolumeX,Volume1} from 'lucide'
+const icons={Feather,Mail,Keyboard,NotebookPen,PenLine,Library,Piano,Maximize,Minimize,ZoomIn,ZoomOut,Eye,EyeOff,X,ArrowLeft,ArrowRight,VolumeX,Volume1}
 const $=s=>document.querySelector(s)
 const icon=name=>createElement(icons[name],{width:20,height:20,'stroke-width':1.55,'aria-hidden':true}).outerHTML
 document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i))
@@ -109,6 +109,51 @@ function resize(){
 resize()
 new ResizeObserver(resize).observe(view)
 $('#about').onclick=()=>location.hash='about'
+const music=$('#music'),soundtrack=$('#soundtrack')
+const musicKey='duc:writing-room:music'
+let musicOn=true
+try{musicOn=localStorage.getItem(musicKey)!=='off'}catch{}
+function syncMusic(){
+  music.setAttribute('aria-pressed',String(musicOn))
+  music.title=musicOn?'Turn background music off':'Turn background music on'
+  music.innerHTML=icon(musicOn?'Volume1':'VolumeX')
+}
+async function playMusic(){
+  try{await soundtrack.play()}
+  catch(error){
+    if(!musicOn||error.name==='AbortError')return
+    if(error.name==='NotAllowedError'){
+      music.title='Music enabled. Interact with the room to start playback.'
+      document.addEventListener('click',startOnGesture,true)
+      document.addEventListener('keydown',startOnGesture,true)
+      return
+    }
+    musicOn=false
+    syncMusic()
+    music.title='Music unavailable. Click to retry.'
+  }
+}
+// A click on the speaker is a preference change, not an autoplay retry.
+function startOnGesture(event){
+  if(music.contains(event.target)||event.isComposing||event.repeat)return
+  stopWaiting()
+  if(musicOn)playMusic()
+}
+function stopWaiting(){
+  document.removeEventListener('click',startOnGesture,true)
+  document.removeEventListener('keydown',startOnGesture,true)
+}
+soundtrack.onplaying=syncMusic
+music.onclick=()=>{
+  stopWaiting()
+  musicOn=!musicOn
+  try{localStorage.setItem(musicKey,musicOn?'on':'off')}catch{}
+  syncMusic()
+  if(musicOn)playMusic()
+  else soundtrack.pause()
+}
+syncMusic()
+if(musicOn)playMusic()
 function toggle(el,name,label){
   el.innerHTML=icon(name)
   el.title=label
@@ -265,7 +310,7 @@ function route(){
       const fallback=$('nav a[href="'+restore.hash+'"]')||$('#about')
       ;(restore.getClientRects().length?restore:fallback).focus({preventScroll:true})
     }
-    document.title='Duc Le · The Writing Room'
+    document.title='Duc Le'
     return
   }
   const [label,image,,entries]=sections[id]

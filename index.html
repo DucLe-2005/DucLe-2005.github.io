@@ -4,7 +4,7 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/postal-seal.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
-<title>Duc Le · The Writing Room</title>
+<title>Duc Le</title>
 <meta name="description" content="Explore Duc Le’s writing room, a personal collection of letters, engineering projects, and journal entries.">
 <link rel="preload" href="/room.png" as="image">
 <link rel="preload" href="/hill-town.webp" as="image">
@@ -12,12 +12,17 @@
 <main id="room">
 <div id="view"><div id="stage"><canvas></canvas><div id="pins"></div></div></div>
 <header>
-<div class="actions view-actions"><button id="about">About me</button><button id="expand" aria-label="Enter fullscreen"><i data-i="Maximize"></i></button></div></header>
+<div class="actions view-actions">
+  <button id="about">About me</button>
+  <button id="music" aria-pressed="false" aria-label="Background music" title="Play background music"><i data-i="VolumeX"></i></button>
+  <button id="expand" aria-label="Enter fullscreen"><i data-i="Maximize"></i></button>
+</div></header>
 <footer>
 <nav aria-label="Explore the room"></nav>
 <button id="hide" aria-label="Hide room controls"><i data-i="Eye"></i></button>
 </footer></main>
 <dialog aria-labelledby="title"></dialog>
+<audio id="soundtrack" preload="none" loop src="/room-music.mp3"></audio>
 <script type="module" src="/src/main.js"></script>
 <!-- Cloudflare Web Analytics -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2b5135a2ddfb4c85a15f4d5582e3308d"}'></script>
