@@ -111,25 +111,25 @@ new ResizeObserver(resize).observe(view)
 $('#about').onclick=()=>location.hash='about'
 const music=$('#music'),soundtrack=$('#soundtrack')
 const musicKey='duc:writing-room:music'
-let musicOn=true
-try{musicOn=localStorage.getItem(musicKey)!=='off'}catch{}
+let musicEnabled=true
+try{musicEnabled=localStorage.getItem(musicKey)!=='off'}catch{}
 function syncMusic(){
-  music.setAttribute('aria-pressed',String(musicOn))
-  music.title=musicOn?'Turn background music off':'Turn background music on'
-  music.innerHTML=icon(musicOn?'Volume1':'VolumeX')
+  const playing=!soundtrack.paused
+  music.setAttribute('aria-pressed',String(playing))
+  music.title=playing?'Pause background music':'Play background music'
+  music.innerHTML=icon(playing?'Volume1':'VolumeX')
 }
 async function playMusic(){
   try{await soundtrack.play()}
   catch(error){
-    if(!musicOn||error.name==='AbortError')return
+    if(!musicEnabled||error.name==='AbortError')return
+    syncMusic()
     if(error.name==='NotAllowedError'){
-      music.title='Music enabled. Interact with the room to start playback.'
+      music.title='Play background music (click to start)'
       document.addEventListener('click',startOnGesture,true)
       document.addEventListener('keydown',startOnGesture,true)
       return
     }
-    musicOn=false
-    syncMusic()
     music.title='Music unavailable. Click to retry.'
   }
 }
@@ -137,23 +137,24 @@ async function playMusic(){
 function startOnGesture(event){
   if(music.contains(event.target)||event.isComposing||event.repeat)return
   stopWaiting()
-  if(musicOn)playMusic()
+  if(musicEnabled)playMusic()
 }
 function stopWaiting(){
   document.removeEventListener('click',startOnGesture,true)
   document.removeEventListener('keydown',startOnGesture,true)
 }
-soundtrack.onplaying=syncMusic
+soundtrack.onplaying=soundtrack.onpause=syncMusic
 music.onclick=()=>{
   stopWaiting()
-  musicOn=!musicOn
-  try{localStorage.setItem(musicKey,musicOn?'on':'off')}catch{}
-  syncMusic()
-  if(musicOn)playMusic()
+  // Autoplay can be blocked even when the saved preference is on.
+  musicEnabled=soundtrack.paused
+  try{localStorage.setItem(musicKey,musicEnabled?'on':'off')}catch{}
+  if(musicEnabled)playMusic()
   else soundtrack.pause()
+  syncMusic()
 }
 syncMusic()
-if(musicOn)playMusic()
+if(musicEnabled)playMusic()
 function toggle(el,name,label){
   el.innerHTML=icon(name)
   el.title=label
