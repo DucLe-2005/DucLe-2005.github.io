@@ -111,8 +111,20 @@ new ResizeObserver(resize).observe(view)
 $('#about').onclick=()=>location.hash='about'
 const music=$('#music'),soundtrack=$('#soundtrack')
 const musicKey='duc:writing-room:music'
+const positionKey=musicKey+':position'
 let musicEnabled=true
 try{musicEnabled=localStorage.getItem(musicKey)!=='off'}catch{}
+// Keep the playhead local to this tab. A new visit starts a fresh track.
+let resumeAt=0
+try{resumeAt=Number(sessionStorage.getItem(positionKey))}catch{}
+function savePosition(){
+  if(!soundtrack.readyState)return
+  try{sessionStorage.setItem(positionKey,String(soundtrack.currentTime))}catch{}
+}
+window.addEventListener('pagehide',savePosition)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)savePosition()
+})
 function syncMusic(){
   const playing=!soundtrack.paused
   music.setAttribute('aria-pressed',String(playing))
@@ -120,12 +132,17 @@ function syncMusic(){
   music.innerHTML=icon(playing?'Volume1':'VolumeX')
 }
 async function playMusic(){
+  if(Number.isFinite(resumeAt)&&resumeAt>0){
+    // Before metadata loads, currentTime sets the initial playback position.
+    soundtrack.currentTime=resumeAt
+    resumeAt=0
+  }
   try{await soundtrack.play()}
   catch(error){
     if(!musicEnabled||error.name==='AbortError')return
     syncMusic()
     if(error.name==='NotAllowedError'){
-      music.title='Play background music (click to start)'
+      music.title='Click to resume background music'
       document.addEventListener('click',startOnGesture,true)
       document.addEventListener('keydown',startOnGesture,true)
       return
